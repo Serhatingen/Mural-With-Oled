@@ -45,9 +45,9 @@ constexpr int LEFT_STEP_PIN = 13;
 constexpr int LEFT_DIR_PIN = 12;
 constexpr int LEFT_ENABLE_PIN = 14;
 
-constexpr int RIGHT_STEP_PIN = 27;
-constexpr int RIGHT_DIR_PIN = 26;
-constexpr int RIGHT_ENABLE_PIN = 25;
+constexpr int RIGHT_STEP_PIN = 15;
+constexpr int RIGHT_DIR_PIN = 16;
+constexpr int RIGHT_ENABLE_PIN = 17;
 
 class Movement{
 private:

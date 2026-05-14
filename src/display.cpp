@@ -1,5 +1,6 @@
 #include "display.h"
 #include <Adafruit_SSD1306.h>
+#include <stdexcept>
 
 #define SCREEN_WIDTH 128 // OLED display width, in pixels
 #define SCREEN_HEIGHT 64 // OLED display height, in pixels
@@ -14,7 +15,7 @@ Display::Display() {
     display->setRotation(2);
     display->clearDisplay();
     display->setTextColor(WHITE);
-    display->setTextSize(1);
+    display->setTextSize(3);
     display->display();
 }
 

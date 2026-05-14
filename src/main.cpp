@@ -11,6 +11,7 @@
 #include "pen.h"
 #include "display.h"
 #include "phases/phasemanager.h"
+#include <stdexcept>
 
 AsyncWebServer server(80);
 
@@ -39,17 +40,25 @@ void setup()
 {
     delay(10);
     Serial.begin(9600);
+    delay(2000); // wait for USB CDC host to connect before printing
 
     if (!LittleFS.begin(true)) {
         Serial.println("An Error has occurred while mounting LittleFS");
         return;
     }
 
-    display = new Display();
-    Serial.println("Initialized display");
+    Wire.begin(8, 9); // SDA=8, SCL=9 (ESP32-S3)
+    try {
+        display = new Display();
+        Serial.println("Initialized display");
+        display->displayText("Booting...");
+    } catch (std::exception &e) {
+        Serial.println("Display init failed: " + String(e.what()) + " - continuing without display");
+        display = nullptr;
+    }
 
     // initialize movement right away or the motors can start creeping due to floating output
-    movement = new Movement(display);
+    movement = new Movement(display); // display may be nullptr if OLED not connected
     Serial.println("Initialized steppers");
 
     bool resetAfterConnect = false;
@@ -63,6 +72,8 @@ void setup()
     wifiManager.setTitle("Connect to WiFi");
     wifiManager.setMenu(menu);
     wifiManager.setWebServerCallback(serverCallback);
+    Serial.println("Starting WiFi AP: Mural");
+    if (display) display->displayText("WiFi: Mural");
     wifiManager.autoConnect("Mural");
 
     if (resetAfterConnect) {
@@ -70,7 +81,10 @@ void setup()
         ESP.restart();
     }
     
-    Serial.println("Connected to wifi");
+    Serial.println("Connected to WiFi");
+    Serial.println("  SSID: " + WiFi.SSID());
+    Serial.println("  IP:   " + WiFi.localIP().toString());
+    Serial.println("  RSSI: " + String(WiFi.RSSI()) + " dBm");
 
     MDNS.begin("mural");
 
@@ -138,7 +152,7 @@ void setup()
     server.begin();
     Serial.println("Server started");
 
-    display->displayHomeScreen("http://" + WiFi.localIP().toString(), "or", "http://mural.local");
+    if (display) display->displayHomeScreen("http://" + WiFi.localIP().toString(), "or", "http://mural.local");
     
 }
 

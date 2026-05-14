@@ -115,9 +115,9 @@ void Runner::run()
                 newProgress = 100;
             }
             if (progress != newProgress) {
-                Serial.println("Progress: " + String(newProgress));
+                Serial.println("Progress: " + String(newProgress) + "% | Distance: " + String(distanceSoFar, 1) + " / " + String(totalDistance, 1) + " mm | Pos: (" + String(targetPosition.x, 1) + ", " + String(targetPosition.y, 1) + ")");
                 progress = newProgress;
-                display->displayText(String(progress) + "%");
+                if (display) display->displayText(String(progress) + "%");
             }
 
         }
